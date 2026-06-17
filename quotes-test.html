@@ -1,0 +1,53 @@
+<!doctype html>
+<html><body>
+<h2>Test quote save</h2>
+
+<script>
+const STORAGE_KEY='test-quote-key';
+const seed={quotes:[{number:'Q-1000',customer:'Alyssa Moore',total:420,status:'Pending',due:'2026-06-13'}]};
+let state=JSON.parse(JSON.stringify(seed));
+function save(){localStorage.setItem(STORAGE_KEY,JSON.stringify(state));}
+function load(){try{const s=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');if(s&&typeof s==='object')state={...state,...s,settings:{...state.settings,...(s.settings||{})}}}catch(e){}}
+load();
+
+function render(){
+  document.body.innerHTML=`
+    <h2>Test quote save</h2>
+    <div id="quotesList">
+      ${state.quotes.map((q,i)=>`<div>${q.number} - ${q.customer} - $${q.total} - ${q.status} <button onclick="editQuote(${i})">Edit</button></div>`).join('')}
+    </div>
+    <hr>
+    <form id="quoteForm">
+      <input name="customer" id="customerInput" value="${state.quotes[editingIndex]?.customer||''}">
+      <input name="status" value="${state.quotes[editingIndex]?.status||'Pending'}">
+      <input name="total" value="${state.quotes[editingIndex]?.total||'0'}">
+      <button type="submit">Save quote</button>
+    </form>
+    <div id="log"></div>
+    <div id="toast"></div>
+  `;
+  
+  document.getElementById('quoteForm').onsubmit=function(e){
+    e.preventDefault();
+    const fd=new FormData(this);
+    const o=Object.fromEntries(fd.entries());
+    document.getElementById('log').textContent='Form data: '+JSON.stringify(o);
+    
+    if(editingIndex!=null){
+      state.quotes[editingIndex]={...state.quotes[editingIndex],customer:o.customer,total:o.total,status:o.status};
+      document.getElementById('toast').textContent='Quote updated!';
+    }
+    save();
+    render();
+  };
+}
+
+let editingIndex=0;
+function editQuote(i){
+  editingIndex=i;
+  render();
+}
+
+render();
+</script>
+</body></html>
